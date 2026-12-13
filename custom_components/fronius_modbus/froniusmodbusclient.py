@@ -309,8 +309,8 @@ class FroniusModbusClient(ExtModbusClient):
         module_2_DCW = self._client.convert_from_registers(regs[39:40], data_type = self._client.DATATYPE.UINT16)
         module_2_DCWH = self._client.convert_from_registers(regs[40:42], data_type = self._client.DATATYPE.UINT32)
 
-        mppt1_power = self.calculate_value(module_1_DCW, DCW_SF, 2, 0, 15000)
-        mppt2_power = self.calculate_value(module_2_DCW, DCW_SF, 2, 0, 15000)
+        mppt1_power = self.calculate_value(module_1_DCW, DCW_SF, 2, 0, 15000, not_implemented=0xffff)
+        mppt2_power = self.calculate_value(module_2_DCW, DCW_SF, 2, 0, 15000, not_implemented=0xffff)
         if not mppt1_power is None and not mppt2_power is None:
              pv_power = mppt1_power + mppt2_power
         else:
@@ -332,8 +332,8 @@ class FroniusModbusClient(ExtModbusClient):
             module_4_DCW = self._client.convert_from_registers(regs[79:80], data_type = self._client.DATATYPE.UINT16)
             module_4_DCWH = self._client.convert_from_registers(regs[80:82], data_type = self._client.DATATYPE.UINT32)
 
-            mppt3_power = self.calculate_value(module_3_DCW, DCW_SF, 2, 0, 15000)
-            mppt4_power = self.calculate_value(module_4_DCW, DCW_SF, 2, 0, 15000)
+            mppt3_power = self.calculate_value(module_3_DCW, DCW_SF, 2, 0, 15000, not_implemented=0xffff)
+            mppt4_power = self.calculate_value(module_4_DCW, DCW_SF, 2, 0, 15000, not_implemented=0xffff)
             if not mppt3_power is None and not mppt4_power is None:
                 storage_power = mppt4_power - mppt3_power
             else:
@@ -687,3 +687,4 @@ class FroniusModbusClient(ExtModbusClient):
         await self.change_settings(mode=2, charge_limit=100, discharge_limit=-100, grid_charge_power=100)
         self.storage_extended_control_mode = 8
         _LOGGER.info(f"Auto mode")
+

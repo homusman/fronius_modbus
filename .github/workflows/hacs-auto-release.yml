@@ -24,6 +24,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
+      - name: Test SunSpec MPPT sentinel handling
+        run: |
+          python3 -m compileall -q custom_components
+          python3 -m unittest discover -s tests -v
+
       - name: Generate a versioned release snapshot
         id: version
         shell: bash
@@ -69,5 +74,6 @@ jobs:
           gh release create "v${{ steps.version.outputs.version }}" \
             --repo "${{ github.repository }}" \
             --title "v${{ steps.version.outputs.version }}" \
-            --generate-notes \
+            --notes-file docs/release-notes.md \
             --latest
+

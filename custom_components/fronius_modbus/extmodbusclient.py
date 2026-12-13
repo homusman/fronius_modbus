@@ -254,14 +254,17 @@ class ExtModbusClient:
             return ','.join(strings)[:max_length]
         return default
 
-    def calculate_value(self, value, sf, digits=2, lower_bound = None, upper_bound = None):
+    def calculate_value(self, value, sf, digits=2, lower_bound = None, upper_bound = None, *, not_implemented=None):
+        # SunSpec uses typed sentinels, not large real measurements.
+        if sf == -32768 or (not_implemented is not None and value == not_implemented):
+            return None
         if self.is_numeric(value) and self.is_numeric(sf):
             rvalue = round(value * 10**sf, digits)
             if not lower_bound is None and rvalue < lower_bound:
-                _LOGGER.error(f'calculated value: {rvalue} below lower bound {lower_bound} value: {value} sf: {sf} digits {digits}', stack_info=True)
+                _LOGGER.warning('Calculated value %s below bound %s (raw %s, scale %s)', rvalue, lower_bound, value, sf)
                 return None
             if not upper_bound is None and rvalue > upper_bound:
-                _LOGGER.error(f'calculated value: {rvalue} above upper bound {upper_bound} value: {value} sf: {sf} digits {digits}', stack_info=True)
+                _LOGGER.warning('Calculated value %s above bound %s (raw %s, scale %s)', rvalue, upper_bound, value, sf)
                 return None                    
             return round(value * 10**sf, digits)
         else:
@@ -275,3 +278,4 @@ class ExtModbusClient:
 
     def get_string_from_registers(self, regs):
         return self.strip_escapes(self._client.convert_from_registers(regs, data_type = self._client.DATATYPE.STRING))
+
